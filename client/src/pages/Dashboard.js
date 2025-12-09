@@ -1,15 +1,20 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Dashboard.css';
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = async () => {
     await logout();
     navigate('/login');
+  };
+
+  const isActive = (path) => {
+    return location.pathname === path;
   };
 
   return (
@@ -19,8 +24,31 @@ const Dashboard = () => {
           <h1>AI Chatbot & Ticketing System</h1>
           <p>Welcome to your dashboard</p>
         </div>
-        <button onClick={handleLogout} className="logout-button">
-          Logout
+        <div className="header-actions">
+          <button
+            onClick={() => navigate('/profile')}
+            className={`nav-button ${isActive('/profile') ? 'active' : ''}`}
+          >
+            Profile
+          </button>
+          <button onClick={handleLogout} className="logout-button">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <div className="dashboard-nav">
+        <button
+          onClick={() => navigate('/dashboard')}
+          className={`nav-link ${isActive('/dashboard') ? 'active' : ''}`}
+        >
+          Dashboard
+        </button>
+        <button
+          onClick={() => navigate('/profile')}
+          className={`nav-link ${isActive('/profile') ? 'active' : ''}`}
+        >
+          Profile
         </button>
       </div>
 

@@ -61,5 +61,43 @@ export const authController = {
     );
     return response.data;
   },
+
+  // Update profile
+  updateProfile: async (token, profileData) => {
+    const response = await api.put(
+      '/auth/profile',
+      profileData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Update password
+  updatePassword: async (token, passwordData) => {
+    const response = await api.put(
+      '/auth/password',
+      passwordData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Delete account
+  deleteAccount: async (token) => {
+    const response = await api.delete('/auth/account', {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response.data;
+  },
 };
 

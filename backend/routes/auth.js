@@ -324,5 +324,221 @@ router.post('/verify-token', authenticate, async (req, res) => {
   }
 });
 
+// @route   PUT /api/auth/profile
+// @desc    Update user profile
+// @access  Private
+router.put(
+  '/profile',
+  authenticate,
+  [
+    body('firstName')
+      .optional()
+      .trim()
+      .isLength({ max: 50 })
+      .withMessage('First name cannot exceed 50 characters'),
+    body('lastName')
+      .optional()
+      .trim()
+      .isLength({ max: 50 })
+      .withMessage('Last name cannot exceed 50 characters'),
+    body('email')
+      .optional()
+      .isEmail()
+      .normalizeEmail()
+      .withMessage('Please provide a valid email address'),
+  ],
+  async (req, res) => {
+    try {
+      // Check for validation errors
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Validation failed',
+          errors: errors.array(),
+        });
+      }
+
+      const { firstName, lastName, email } = req.body;
+      const user = await User.findById(req.user._id);
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: 'User not found',
+        });
+      }
+
+      // Update fields if provided
+      if (firstName !== undefined) {
+        user.firstName = firstName && firstName.trim() ? firstName.trim() : undefined;
+      }
+      if (lastName !== undefined) {
+        user.lastName = lastName && lastName.trim() ? lastName.trim() : undefined;
+      }
+      if (email !== undefined && email !== user.email) {
+        // Check if email is already taken by another user
+        const existingUser = await User.findOne({ email: email.toLowerCase() });
+        if (existingUser && existingUser._id.toString() !== user._id.toString()) {
+          return res.status(400).json({
+            success: false,
+            message: 'Email is already registered',
+          });
+        }
+        user.email = email.toLowerCase();
+      }
+
+      await user.save();
+
+      res.json({
+        success: true,
+        message: 'Profile updated successfully',
+        data: {
+          user: user.toJSON(),
+        },
+      });
+    } catch (error) {
+      console.error('Update profile error:', error);
+      console.error('Error stack:', error.stack);
+
+      // Handle duplicate key error
+      if (error.code === 11000) {
+        const field = Object.keys(error.keyPattern)[0];
+        return res.status(400).json({
+          success: false,
+          message: `${field.charAt(0).toUpperCase() + field.slice(1)} is already in use`,
+        });
+      }
+
+      // Handle validation errors
+      if (error.name === 'ValidationError') {
+        const messages = Object.values(error.errors).map((err) => err.message);
+        return res.status(400).json({
+          success: false,
+          message: 'Validation failed',
+          errors: messages,
+        });
+      }
+
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Server error during profile update',
+        error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      });
+    }
+  }
+);
+
+// @route   PUT /api/auth/password
+// @desc    Update user password
+// @access  Private
+router.put(
+  '/password',
+  authenticate,
+  [
+    body('currentPassword')
+      .notEmpty()
+      .withMessage('Current password is required'),
+    body('newPassword')
+      .isLength({ min: 8 })
+      .withMessage('Password must be at least 8 characters long')
+      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)
+      .withMessage('Password must contain at least one uppercase letter, one lowercase letter, and one number'),
+  ],
+  async (req, res) => {
+    try {
+      // Check for validation errors
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Validation failed',
+          errors: errors.array(),
+        });
+      }
+
+      const { currentPassword, newPassword } = req.body;
+      const user = await User.findById(req.user._id).select('+password');
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: 'User not found',
+        });
+      }
+
+      // Verify current password
+      const isPasswordValid = await user.comparePassword(currentPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({
+          success: false,
+          message: 'Current password is incorrect',
+        });
+      }
+
+      // Update password
+      user.password = newPassword;
+      await user.save();
+
+      res.json({
+        success: true,
+        message: 'Password updated successfully',
+      });
+    } catch (error) {
+      console.error('Update password error:', error);
+      console.error('Error stack:', error.stack);
+
+      // Handle validation errors
+      if (error.name === 'ValidationError') {
+        const messages = Object.values(error.errors).map((err) => err.message);
+        return res.status(400).json({
+          success: false,
+          message: 'Validation failed',
+          errors: messages,
+        });
+      }
+
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Server error during password update',
+        error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      });
+    }
+  }
+);
+
+// @route   DELETE /api/auth/account
+// @desc    Delete user account
+// @access  Private
+router.delete('/account', authenticate, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    // Delete the user account
+    await User.findByIdAndDelete(req.user._id);
+
+    res.json({
+      success: true,
+      message: 'Account deleted successfully',
+    });
+  } catch (error) {
+    console.error('Delete account error:', error);
+    console.error('Error stack:', error.stack);
+
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Server error during account deletion',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+});
+
 module.exports = router;
 

@@ -13,6 +13,35 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
+.header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.nav-button {
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--white);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.nav-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.nav-button.active {
+  background: var(--royal-yellow);
+  border-color: var(--royal-yellow);
+  color: var(--white);
+}
+
 .dashboard-title h1 {
   font-size: 32px;
   font-weight: 700;
@@ -45,6 +74,39 @@
 
 .logout-button:active {
   transform: translateY(0);
+}
+
+.dashboard-nav {
+  background: var(--white);
+  padding: 0 40px;
+  border-bottom: 1px solid var(--gray-medium);
+  display: flex;
+  gap: 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.nav-link {
+  padding: 16px 24px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--gray-dark);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: -1px;
+}
+
+.nav-link:hover {
+  color: var(--royal-blue);
+  background: rgba(65, 105, 225, 0.05);
+}
+
+.nav-link.active {
+  color: var(--royal-blue);
+  border-bottom-color: var(--royal-blue);
+  font-weight: 600;
 }
 
 .dashboard-content {
@@ -174,6 +236,32 @@
     gap: 20px;
     text-align: center;
     padding: 24px 20px;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .nav-button {
+    width: 100%;
+  }
+
+  .dashboard-nav {
+    padding: 0;
+    flex-direction: column;
+  }
+
+  .nav-link {
+    width: 100%;
+    text-align: left;
+    border-bottom: 1px solid var(--gray-medium);
+    border-left: 3px solid transparent;
+  }
+
+  .nav-link.active {
+    border-left-color: var(--royal-blue);
+    border-bottom-color: var(--gray-medium);
   }
 
   .dashboard-title h1 {

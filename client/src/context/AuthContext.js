@@ -118,12 +118,89 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateProfile = async (profileData) => {
+    try {
+      if (!token) {
+        return { success: false, message: 'Not authenticated' };
+      }
+      const response = await authController.updateProfile(token, profileData);
+      const updatedUser = response.data.user;
+      setUser(updatedUser);
+      return { success: true, user: updatedUser };
+    } catch (error) {
+      console.error('Update profile error:', error);
+      if (error.response) {
+        return {
+          success: false,
+          message: error.response.data?.message || 'Failed to update profile',
+          errors: error.response.data?.errors || [],
+        };
+      }
+      return {
+        success: false,
+        message: 'Failed to update profile. Please try again.',
+      };
+    }
+  };
+
+  const updatePassword = async (passwordData) => {
+    try {
+      if (!token) {
+        return { success: false, message: 'Not authenticated' };
+      }
+      await authController.updatePassword(token, passwordData);
+      return { success: true };
+    } catch (error) {
+      console.error('Update password error:', error);
+      if (error.response) {
+        return {
+          success: false,
+          message: error.response.data?.message || 'Failed to update password',
+          errors: error.response.data?.errors || [],
+        };
+      }
+      return {
+        success: false,
+        message: 'Failed to update password. Please try again.',
+      };
+    }
+  };
+
+  const deleteAccount = async () => {
+    try {
+      if (!token) {
+        return { success: false, message: 'Not authenticated' };
+      }
+      await authController.deleteAccount(token);
+      // Clear user data after successful deletion
+      setUser(null);
+      setToken(null);
+      localStorage.removeItem('token');
+      return { success: true };
+    } catch (error) {
+      console.error('Delete account error:', error);
+      if (error.response) {
+        return {
+          success: false,
+          message: error.response.data?.message || 'Failed to delete account',
+        };
+      }
+      return {
+        success: false,
+        message: 'Failed to delete account. Please try again.',
+      };
+    }
+  };
+
   const value = {
     user,
     token,
     login,
     register,
     logout,
+    updateProfile,
+    updatePassword,
+    deleteAccount,
     loading,
     isAuthenticated: !!token && !!user,
   };
