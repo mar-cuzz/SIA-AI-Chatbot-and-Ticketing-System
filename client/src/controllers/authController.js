@@ -61,5 +61,17 @@ export const authController = {
     );
     return response.data;
   },
+
+  // Admin Registration
+  adminRegister: async (userData) => {
+    const response = await api.post('/auth/admin/register', userData);
+    return response.data;
+  },
+
+  // Admin Login
+  adminLogin: async (credentials) => {
+    const response = await api.post('/auth/admin/login', credentials);
+    return response.data;
+  },
 };
 

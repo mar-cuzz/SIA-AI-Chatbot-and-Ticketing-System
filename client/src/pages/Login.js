@@ -12,14 +12,23 @@ const Login = () => {
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && user) {
+      // Redirect admin users to admin dashboard, regular users to regular dashboard
+      if (user.role === 'admin') {
+        navigate('/admin/tickets');
+      } else {
+        navigate('/dashboard');
+      }
+    } else if (isAuthenticated && !user) {
+      // If authenticated but user data not loaded yet, just go to dashboard
+      // The actual redirect will happen when user data loads
       navigate('/dashboard');
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, user, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -89,7 +98,8 @@ const Login = () => {
     const result = await login(credentials);
 
     if (result.success) {
-      navigate('/dashboard');
+      // Navigation will be handled by useEffect when user state updates
+      // It will check the user role and redirect accordingly
     } else {
       setErrors({ submit: result.message || 'Login failed. Please try again.' });
     }

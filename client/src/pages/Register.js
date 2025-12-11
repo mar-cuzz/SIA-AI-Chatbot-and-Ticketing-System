@@ -14,14 +14,23 @@ const Register = () => {
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const { register, isAuthenticated } = useAuth();
+  const { register, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && user) {
+      // Redirect admin users to admin dashboard, regular users to regular dashboard
+      // Note: Admins cannot register through this page - they are manually added to database
+      if (user.role === 'admin') {
+        navigate('/admin/tickets');
+      } else {
+        navigate('/dashboard');
+      }
+    } else if (isAuthenticated && !user) {
+      // If authenticated but user data not loaded yet, just go to dashboard
       navigate('/dashboard');
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, user, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -109,7 +118,9 @@ const Register = () => {
     const result = await register(userData);
 
     if (result.success) {
-      navigate('/dashboard');
+      // Navigation will be handled by useEffect when user state updates
+      // It will check the user role and redirect accordingly
+      // Note: New registrations are always regular users (admins are manually added)
     } else {
       if (result.errors && Array.isArray(result.errors) && result.errors.length > 0) {
         // Handle validation errors from server (express-validator format)

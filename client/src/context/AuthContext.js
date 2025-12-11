@@ -118,6 +118,30 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateUser = (newUserData) => {
+    setUser(newUserData);
+  };
+
+  const setAuthData = (userData, tokenValue) => {
+    setUser(userData);
+    setToken(tokenValue);
+    if (tokenValue) {
+      localStorage.setItem('token', tokenValue);
+    }
+  };
+
+  const refreshUser = async () => {
+    const storedToken = localStorage.getItem('token');
+    if (storedToken) {
+      try {
+        const userData = await authController.getCurrentUser(storedToken);
+        setUser(userData);
+      } catch (error) {
+        console.error('Error refreshing user:', error);
+      }
+    }
+  };
+
   const value = {
     user,
     token,
@@ -126,6 +150,9 @@ export const AuthProvider = ({ children }) => {
     logout,
     loading,
     isAuthenticated: !!token && !!user,
+    updateUser,
+    setAuthData,
+    refreshUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

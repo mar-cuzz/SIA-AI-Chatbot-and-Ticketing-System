@@ -28,6 +28,11 @@ connectDB();
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/profile', require('./routes/profile'));
+app.use('/api/tickets', require('./routes/tickets'));
+app.use('/api/tickets', require('./routes/ticketComments'));
+app.use('/api/admin', require('./routes/admin'));
+app.use('/api/chatbot', require('./routes/chatbot'));
 
 // Health check route
 app.get('/api/health', (req, res) => {

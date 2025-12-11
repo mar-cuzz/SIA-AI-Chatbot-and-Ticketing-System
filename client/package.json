@@ -9,15 +9,20 @@
     "build": "webpack --mode production",
     "build:dev": "webpack --mode development --watch"
   },
-  "keywords": ["react", "frontend", "authentication"],
+  "keywords": [
+    "react",
+    "frontend",
+    "authentication"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "axios": "^1.13.2",
     "express": "^4.18.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.20.1",
-    "axios": "^1.6.2"
+    "recharts": "^3.5.1"
   },
   "devDependencies": {
     "@babel/core": "^7.23.5",
@@ -33,4 +38,3 @@
     "webpack-dev-middleware": "^6.1.1"
   }
 }
-

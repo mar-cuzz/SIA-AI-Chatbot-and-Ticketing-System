@@ -35,6 +35,15 @@ const userSchema = new mongoose.Schema({
     trim: true,
     maxlength: [50, 'Last name cannot exceed 50 characters'],
   },
+  role: {
+    type: String,
+    enum: {
+      values: ['student', 'staff', 'admin'],
+      message: '{VALUE} is not a valid role',
+    },
+    default: 'student',
+    index: true,
+  },
   isActive: {
     type: Boolean,
     default: true,
